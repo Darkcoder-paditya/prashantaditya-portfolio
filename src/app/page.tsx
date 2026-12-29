@@ -56,7 +56,7 @@ export default async function Page() {
             <h1>{profile.name}</h1>
             <p className="role">Software engineer (SDE) at GSPANN<br />IIT (BHU) Varanasi, 2024</p>
             <p className="headline">{profile.headline}</p>
-            <p className="proof"><b>Half the time, a third of the cost.</b> That's what one AI service took after I removed the layers that didn't help.</p>
+            <p className="proof"><b>About half the time, a third of the cost.</b> That's what one AI task at work takes since I deleted the layers that didn't help.</p>
             <p className="links"><a className="button solid" href="#work">Read how</a></p>
           </div>
           <LiveSystem first={{ fault: "down", calls }} />
@@ -69,10 +69,10 @@ export default async function Page() {
           <article className="story">
             <div>
               <h3>The best change I shipped was a deletion</h3>
-              <p>On my own, I built a service that checks generated product copy against each brand's rules and corrects it. An earlier version had more AI layers.</p>
+              <p>On my own, I built a service that checks generated product copy against each brand's rules and corrects it. An earlier version had more layers.</p>
               <p>So I measured what each layer added. The ones that didn't earn their place got deleted.</p>
-              <p><b>The trade-off:</b> fewer model passes means fewer chances for a model to catch a mistake. So plain code makes the final checks, and 765 tests guard it. It had four production releases in 2026.</p>
-              <p className="stack">Python, FastAPI, multi-model judging</p>
+              <p><b>The trade-off:</b> every layer I deleted was also one more chance to catch a mistake. What guards the result now is plain code, which makes the final checks, and 765 tests across the service. It had four production releases in 2026.</p>
+              <p className="stack">Python, multi-model judging</p>
             </div>
             <div className="panel">
               <h4>Correcting one product description</h4>
@@ -99,7 +99,7 @@ export default async function Page() {
             </article>
             <article>
               <h3>Stop waiting in line</h3>
-              <p>A retrieval platform answers more than 10,000 queries a day. Running its searches in parallel, not one after another, helped cut response time by 91.7%. That's 12x faster.</p>
+              <p>I worked on a retrieval platform that answers more than 10,000 queries a day. Running its searches in parallel, not one after another, helped cut response time by 91.7%. That's 12x faster.</p>
               <p className="stack">Python, FastAPI, RAG</p>
             </article>
             <article>
@@ -123,7 +123,7 @@ export default async function Page() {
             </div>
             <div>
               <dt>AI writes with me, not for me</dt>
-              <dd>I use Claude Code heavily. My own hooks, skills and review agents check what it writes before I ship it.</dd>
+              <dd>I use Claude Code heavily, with my own hooks, skills and review agents to check its work.</dd>
             </div>
           </dl>
         </section>
@@ -134,7 +134,7 @@ export default async function Page() {
             <div>
               <h3>Sift, a research engine you host yourself</h3>
               <p>Ask a question and it searches five sources at the same time, then writes an answer with numbered citations you can check.</p>
-              <p><b>The bug worth telling:</b> two searches at the same moment could corrupt the one connection they shared. Every search after that failed until a restart. Now results are read through a pool, so no two searches use the same connection at once, and a test fails if the shared one ever comes back.</p>
+              <p><b>The bug worth telling:</b> two people asking at the same moment could corrupt the one connection their results came back on. Every question after that failed until a restart. Now results are read through a pool, so no two questions use the same connection at once, and a test fails if the shared one ever comes back.</p>
               <p className="stack">Python, FastAPI, Celery, Redis, PostgreSQL, ChromaDB, Next.js</p>
               <p className="links">
                 <a className="button" href={SIFT_FIX}>Read the fix</a>
@@ -145,18 +145,18 @@ export default async function Page() {
               <div className="panel">
                 <h4>Before</h4>
                 <div className="pipes shared">
-                  <span className="node">Search 1</span>
-                  <span className="node">Search 2</span>
+                  <span className="node">Question 1</span>
+                  <span className="node">Question 2</span>
                   <span className="node bad">One shared connection</span>
                 </div>
               </div>
               <div className="panel">
                 <h4>After</h4>
                 <div className="pipes">
-                  <span className="node">Search 1</span>
-                  <span className="node hot">Connection</span>
-                  <span className="node">Search 2</span>
-                  <span className="node hot">Connection</span>
+                  <span className="node">Question 1</span>
+                  <span className="node hot">Pooled connection</span>
+                  <span className="node">Question 2</span>
+                  <span className="node hot">Pooled connection</span>
                 </div>
               </div>
             </div>
@@ -164,7 +164,7 @@ export default async function Page() {
           <div className="project">
             <article>
               <h3>AquaGeo Insights, water quality on a live map</h3>
-              <p>A 2023 departmental project at IIT (BHU). It took in more than 50,000 readings from over 15 sensor stations and checked them on the way in, which cut bad readings by 25%.</p>
+              <p>A 2023 departmental project at IIT (BHU). It took in more than 50,000 readings from 15 or more sensor stations and checked them on the way in, which cut bad readings by 25%.</p>
               <p className="stack">Python, Flask, PostgreSQL, Plotly, Leaflet</p>
             </article>
             <aside>

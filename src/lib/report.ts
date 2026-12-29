@@ -17,7 +17,7 @@ export function report(fault: Fault, calls: Call[]) {
       : `Without protection, all ${total} requests were answered.`;
   if (!backup && !skipped) return `${plain} With it, all ${total} were answered too.`;
 
-  const fellBack = `${backup} fell back after a ${fault === "slow" ? "timeout" : "failure"}`;
-  const cutOff = skipped ? `, and ${skipped} skipped the ${fault === "slow" ? "slow" : "dead"} service because the breaker was open` : "";
+  const fellBack = `${backup} fell back after a ${fault === "down" ? "failure" : "timeout"}`;
+  const cutOff = skipped ? `, and ${skipped} skipped the service because the breaker was open` : "";
   return `${plain} With it, all ${total} were answered${late ? `, each within ${longest("guarded")} ms` : ""}: ${fellBack}${cutOff}.`;
 }

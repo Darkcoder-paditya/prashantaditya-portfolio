@@ -62,7 +62,7 @@ export function LiveSystem({ first }: { first: Run }) {
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const soon = setTimeout(() => run("down"), 900);
+    const soon = setTimeout(() => { if (!current.current) run("down"); }, 900);
     return () => {
       clearTimeout(soon);
       current.current?.abort();
@@ -75,7 +75,7 @@ export function LiveSystem({ first }: { first: Run }) {
 
   return (
     <>
-      <div className="reactor">
+      <div className={live ? "reactor live" : "reactor"}>
         <svg className="glow" viewBox="0 0 800 800" aria-hidden="true" dangerouslySetInnerHTML={{ __html: glow + scale + beds }} />
         <svg className="teeth" viewBox="0 0 800 800" aria-hidden="true" dangerouslySetInnerHTML={{ __html: teeth }} />
         <svg viewBox="0 0 800 800" aria-hidden="true">
@@ -114,9 +114,9 @@ export function LiveSystem({ first }: { first: Run }) {
           <li><i className="failed" />Failed or stuck</li>
         </ul>
         <p className="result" aria-live={asked ? "polite" : "off"}>
-          {live ? "Sending 12 requests down each ring." : `${lost ? "The server didn't answer, so this is the last run that finished. " : ""}${report(fault, calls)}`}
+          {live ? "Sending 12 requests down each ring." : `${lost ? "That run didn't finish, so this is the last one that did. " : ""}${report(fault, calls)}`}
         </p>
-        <p className="note">The failing service is simulated. The timeout, backup and circuit breaker are real code, running on this site's server.</p>
+        <p className="note">The failing service and its backup are simulated. The timeout and circuit breaker are real code, running on this site's server.</p>
       </section>
     </>
   );

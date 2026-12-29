@@ -44,17 +44,18 @@ export async function runBurst(fault: Fault, emit: (call: Call) => void, signal?
   }
 
   async function guarded(): Promise<Outcome> {
-    if (!breaker.allow()) {
+    const ticket = breaker.allow();
+    if (ticket === null) {
       await backup();
       return "skipped";
     }
     const deadline = AbortSignal.timeout(DEADLINE);
     try {
       await dependency(signal ? AbortSignal.any([signal, deadline]) : deadline);
-      breaker.success();
+      breaker.success(ticket);
       return "ok";
     } catch {
-      breaker.failure();
+      breaker.failure(ticket);
       await backup();
       return "backup";
     }

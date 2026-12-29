@@ -9,7 +9,7 @@ test("an outage", () => {
   const calls = [...lane("plain", ["ok", 60], ["failed", 40], ["failed", 40]), ...lane("guarded", ["ok", 60], ["backup", 66], ["skipped", 25])];
   assert.equal(
     report("down", calls),
-    "Without protection, 2 of 3 requests failed. With it, all 3 were answered: 1 fell back after a failure, and 1 skipped the dead service because the breaker was open.",
+    "Without protection, 2 of 3 requests failed. With it, all 3 were answered: 1 fell back after a failure, and 1 skipped the service because the breaker was open.",
   );
 });
 

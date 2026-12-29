@@ -63,7 +63,8 @@ h1 { font-size: clamp(38px, 3.7vw, 60px); font-weight: 700; line-height: 1.02; t
 .reactor { position: relative; aspect-ratio: 1; width: min(100%, calc(100svh - 130px)); min-width: min(100%, 420px); margin: auto; }
 .reactor svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .glow { scale: 1.04; }
-.teeth { animation: turn 120s linear infinite; }
+.teeth { animation: turn 24s linear infinite paused; }
+.live .teeth { animation-play-state: running; }
 @keyframes turn { to { transform: rotate(1turn); } }
 .reactor text { fill: #fff; font: 600 27px var(--display), sans-serif; text-anchor: middle; letter-spacing: .02em; }
 .call { stroke: transparent; stroke-width: 1.5; }
