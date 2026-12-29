@@ -1,23 +1,16 @@
-import type { Call, Fault } from "./burst.ts";
+import type { Call } from "./burst.ts";
 
-/** Says what a finished run did, from its real outcomes. */
-export function report(fault: Fault, calls: Call[]) {
+/** Says what a finished run did, in plain words, from its real outcomes. */
+export function report(calls: Call[]) {
   const count = (outcome: Call["outcome"]) => calls.filter((c) => c.outcome === outcome).length;
   const longest = (lane: Call["lane"]) => Math.max(0, ...calls.filter((c) => c.lane === lane).map((c) => c.ms));
   const total = calls.filter((c) => c.lane === "guarded").length;
   const failed = count("failed");
   const late = count("late");
-  const backup = count("backup");
-  const skipped = count("skipped");
 
-  const plain = failed
-    ? `Without protection, ${failed} of ${total} requests failed.`
-    : late
-      ? `Without protection, ${late} of ${total} requests got stuck, for up to ${longest("plain")} ms.`
-      : `Without protection, all ${total} requests were answered.`;
-  if (!backup && !skipped) return `${plain} With it, all ${total} were answered too.`;
-
-  const fellBack = `${backup} fell back after a ${fault === "down" ? "failure" : "timeout"}`;
-  const cutOff = skipped ? `, and ${skipped} skipped the service because the breaker was open` : "";
-  return `${plain} With it, all ${total} were answered${late ? `, each within ${longest("guarded")} ms` : ""}: ${fellBack}${cutOff}.`;
+  if (failed) return `Without protection, ${failed} of ${total} requests failed. With it, none did: a backup answered until the service recovered.`;
+  if (late) {
+    return `Without protection, ${late} of ${total} requests got stuck for up to ${longest("plain")} ms. With it, none waited more than ${longest("guarded")} ms: a backup answered until the service recovered.`;
+  }
+  return `Nothing went wrong, so both rings answered all ${total} requests.`;
 }

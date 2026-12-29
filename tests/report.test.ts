@@ -7,21 +7,18 @@ const lane = (name: Call["lane"], ...calls: [Outcome, number][]): Call[] => call
 
 test("an outage", () => {
   const calls = [...lane("plain", ["ok", 60], ["failed", 40], ["failed", 40]), ...lane("guarded", ["ok", 60], ["backup", 66], ["skipped", 25])];
-  assert.equal(
-    report("down", calls),
-    "Without protection, 2 of 3 requests failed. With it, all 3 were answered: 1 fell back after a failure, and 1 skipped the service because the breaker was open.",
-  );
+  assert.equal(report(calls), "Without protection, 2 of 3 requests failed. With it, none did: a backup answered until the service recovered.");
 });
 
-test("a slow service that never trips the breaker", () => {
+test("a slow service", () => {
   const calls = [...lane("plain", ["ok", 60], ["late", 903]), ...lane("guarded", ["ok", 60], ["backup", 178])];
   assert.equal(
-    report("slow", calls),
-    "Without protection, 1 of 2 requests got stuck, for up to 903 ms. With it, all 2 were answered, each within 178 ms: 1 fell back after a timeout.",
+    report(calls),
+    "Without protection, 1 of 2 requests got stuck for up to 903 ms. With it, none waited more than 178 ms: a backup answered until the service recovered.",
   );
 });
 
 test("nothing wrong", () => {
-  const calls = [...lane("plain", ["ok", 60]), ...lane("guarded", ["ok", 60])];
-  assert.equal(report("none", calls), "Without protection, all 1 requests were answered. With it, all 1 were answered too.");
+  const calls = [...lane("plain", ["ok", 60], ["ok", 60]), ...lane("guarded", ["ok", 60], ["ok", 60])];
+  assert.equal(report(calls), "Nothing went wrong, so both rings answered all 2 requests.");
 });

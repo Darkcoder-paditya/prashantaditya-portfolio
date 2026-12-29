@@ -84,7 +84,7 @@ h1 { font-size: clamp(38px, 3.7vw, 60px); font-weight: 700; line-height: 1.02; t
 .key li { display: flex; align-items: center; gap: 7px; }
 .key i { width: 16px; height: 12px; }
 .key .failed { height: 6px; }
-.result { color: #fff; margin: 12px 0; min-height: 7.5em; }
+.result { color: #fff; margin: 12px 0; min-height: 6em; }
 .note { font-size: 14px; }
 
 /* Sections */
@@ -147,6 +147,9 @@ dd { color: var(--soft); }
 .email { display: inline-block; font-size: clamp(18px, 3.4vw, 38px); font-weight: 600; color: #fff; overflow-wrap: anywhere; }
 #contact .links { justify-content: center; }
 
+@media (min-width: 1600px) {
+  .result { min-height: 4.5em; }
+}
 @media (max-width: 1180px) {
   .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   .intro { grid-column: 1 / -1; }

@@ -71,7 +71,7 @@ export function LiveSystem({ first }: { first: Run }) {
 
   const { fault, calls } = live ?? finished;
   const guarded = calls.filter((c) => c.lane === "guarded");
-  const open = guarded.at(-1)?.open ?? false;
+  const onBackup = ["backup", "skipped"].includes(guarded.at(-1)?.outcome ?? "");
 
   return (
     <>
@@ -96,13 +96,13 @@ export function LiveSystem({ first }: { first: Run }) {
         <p className="count" aria-hidden="true">
           <b>{guarded.length}/{size / 2}</b>
           answered
-          <small>Breaker {open ? "open" : "closed"}</small>
+          <small>{onBackup ? "Using backup" : "Service OK"}</small>
         </p>
       </div>
 
       <section className="panel demo" aria-labelledby="demo">
-        <h2 id="demo">Try to break it</h2>
-        <p>Every backend leans on a service that can fail. The outer ring calls it directly. The inner ring is how I'd ship it.</p>
+        <h2 id="demo">What if a service goes down?</h2>
+        <p>Every app leans on services that can fail. Both rings get the same 12 requests. The outer one has no protection. The inner one is how I'd ship it.</p>
         <p className="faults">
           {FAULTS.map(({ id, label }) => (
             <button key={id} type="button" className="button" aria-pressed={fault === id} onClick={() => { setAsked(true); run(id); }}>{label}</button>
@@ -114,7 +114,7 @@ export function LiveSystem({ first }: { first: Run }) {
           <li><i className="failed" />Failed or stuck</li>
         </ul>
         <p className="result" aria-live={asked ? "polite" : "off"}>
-          {live ? "Sending 12 requests down each ring." : `${lost ? "That run didn't finish, so this is the last one that did. " : ""}${report(fault, calls)}`}
+          {live ? "Sending 12 requests down each ring." : `${lost ? "That run didn't finish, so this is the last one that did. " : ""}${report(calls)}`}
         </p>
         <p className="note">The failing service and its backup are simulated. The timeout and circuit breaker are real code, running on this site's server.</p>
       </section>
