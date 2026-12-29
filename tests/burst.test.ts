@@ -10,14 +10,14 @@ async function run(fault: Fault) {
 }
 const count = (calls: Call[], ...outcomes: Call["outcome"][]) => calls.filter((c) => outcomes.includes(c.outcome)).length;
 
-// These use real timers, so they check what must always hold, not exact counts.
+// The breaker runs on real timers, so its exact counts can vary. The five faulty requests can't.
 test("bursts", { concurrency: true }, async (t) => {
   await Promise.all([
     t.test("down: the plain lane fails, the guarded lane answers everything", async () => {
       const { plain, guarded } = await run("down");
       assert.equal(plain.length, CALLS);
       assert.equal(guarded.length, CALLS);
-      assert.ok(count(plain, "failed") >= 3);
+      assert.equal(count(plain, "failed"), 5);
       assert.equal(count(guarded, "failed", "late"), 0);
       assert.ok(count(guarded, "backup") >= 3);
       assert.ok(count(guarded, "skipped") >= 1, "the breaker opened");
@@ -25,7 +25,7 @@ test("bursts", { concurrency: true }, async (t) => {
     }),
     t.test("slow: the guarded lane never waits for the slow answer", async () => {
       const { plain, guarded } = await run("slow");
-      assert.ok(count(plain, "late") >= 3);
+      assert.equal(count(plain, "late"), 5);
       assert.equal(count(guarded, "failed", "late"), 0);
       assert.ok(Math.max(...guarded.map((c) => c.ms)) < Math.max(...plain.map((c) => c.ms)) / 2);
     }),

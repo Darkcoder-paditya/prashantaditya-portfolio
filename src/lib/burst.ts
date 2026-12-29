@@ -10,8 +10,7 @@ export type Call = { lane: "plain" | "guarded"; n: number; outcome: Outcome; ms:
 
 export const CALLS = 12;
 const EVERY = 160; // a new request this often, in ms
-const FAULT_FROM = 440;
-const FAULT_UNTIL = 1240;
+const FAULTY = { first: 3, last: 7 }; // the requests the fault hits: fixed, so a busy machine can't move it
 const DEADLINE = 150;
 
 /**
@@ -20,12 +19,10 @@ const DEADLINE = 150;
  * Everything lives inside this one call, so visitors can't affect each other.
  */
 export async function runBurst(fault: Fault, emit: (call: Call) => void, signal?: AbortSignal) {
-  const start = performance.now();
   const breaker = new Breaker();
 
-  async function dependency(stop?: AbortSignal) {
-    const at = performance.now() - start;
-    const faulty = fault !== "none" && at >= FAULT_FROM && at < FAULT_UNTIL;
+  async function dependency(n: number, stop?: AbortSignal) {
+    const faulty = fault !== "none" && n >= FAULTY.first && n <= FAULTY.last;
     if (faulty && fault === "down") {
       await sleep(40, undefined, { signal: stop });
       throw new Error("dependency is down");
@@ -35,15 +32,15 @@ export async function runBurst(fault: Fault, emit: (call: Call) => void, signal?
   }
   const backup = () => sleep(25, undefined, { signal });
 
-  async function plain(): Promise<Outcome> {
+  async function plain(n: number): Promise<Outcome> {
     try {
-      return (await dependency(signal)) ? "late" : "ok";
+      return (await dependency(n, signal)) ? "late" : "ok";
     } catch {
       return "failed";
     }
   }
 
-  async function guarded(): Promise<Outcome> {
+  async function guarded(n: number): Promise<Outcome> {
     const ticket = breaker.allow();
     if (ticket === null) {
       await backup();
@@ -51,7 +48,7 @@ export async function runBurst(fault: Fault, emit: (call: Call) => void, signal?
     }
     const deadline = AbortSignal.timeout(DEADLINE);
     try {
-      await dependency(signal ? AbortSignal.any([signal, deadline]) : deadline);
+      await dependency(n, signal ? AbortSignal.any([signal, deadline]) : deadline);
       breaker.success(ticket);
       return "ok";
     } catch {
@@ -61,10 +58,10 @@ export async function runBurst(fault: Fault, emit: (call: Call) => void, signal?
     }
   }
 
-  const send = async (lane: Call["lane"], n: number, handle: () => Promise<Outcome>) => {
+  const send = async (lane: Call["lane"], n: number, handle: (n: number) => Promise<Outcome>) => {
     await sleep(n * EVERY, undefined, { signal });
     const from = performance.now();
-    const outcome = await handle();
+    const outcome = await handle(n);
     signal?.throwIfAborted();
     emit({ lane, n, outcome, ms: Math.round(performance.now() - from), open: breaker.open });
   };
