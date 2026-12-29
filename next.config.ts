@@ -2,11 +2,6 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
-  images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "raw.githubusercontent.com", pathname: "/prashant-aditya/Sift/**" },
-    ],
-  },
   async headers() {
     return [
       {

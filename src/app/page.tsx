@@ -1,15 +1,21 @@
-import Image from "next/image";
-import { Clock } from "@/components/Clock";
-import { Console } from "@/components/Console";
 import { CopyEmail } from "@/components/CopyEmail";
-import { Reactor } from "@/components/Reactor";
-import { aquageo, background, facts, profile, roles, sections, sift, skills, systems } from "@/lib/content";
-import { siftActivity } from "@/lib/github";
-import { search } from "@/lib/search";
+import { LiveSystem } from "@/components/LiveSystem";
+import { runBurst, type Call } from "@/lib/burst";
+import { profile } from "@/lib/profile";
 
-export const revalidate = 3600;
+const SIFT = "https://github.com/prashant-aditya/Sift";
+const SIFT_FIX = `${SIFT}/commit/f15a0107ee52cc3af64d7b10f5271333517ea969`;
 
-const FIRST_QUESTION = "What did you make faster?";
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: "Software Engineer",
+  worksFor: { "@type": "Organization", name: "GSPANN Technologies" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Indian Institute of Technology (BHU) Varanasi" },
+  email: `mailto:${profile.email}`,
+  sameAs: [profile.linkedin, profile.github],
+};
 
 const Bar = ({ label, value, share }: { label: string; value: string; share: number }) => (
   <div className="bar">
@@ -19,22 +25,10 @@ const Bar = ({ label, value, share }: { label: string; value: string; share: num
   </div>
 );
 
-const longDate = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-
 export default async function Page() {
-  const activity = await siftActivity();
-  const busiest = Math.max(1, ...(activity?.days.map((d) => d.commits) ?? []));
-  const person = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: profile.name,
-    jobTitle: roles[0].title,
-    worksFor: { "@type": "Organization", name: "GSPANN Technologies" },
-    alumniOf: { "@type": "CollegeOrUniversity", name: "Indian Institute of Technology (BHU) Varanasi" },
-    email: `mailto:${profile.email}`,
-    sameAs: [profile.linkedin, profile.github],
-  };
+  // A real run, made while the page is built, so the reactor shows a result before any script loads.
+  const calls: Call[] = [];
+  await runBurst("down", (call) => calls.push(call));
 
   return (
     <>
@@ -42,9 +36,11 @@ export default async function Page() {
       <a className="skip" href="#work">Skip to my work</a>
       <header>
         <nav aria-label="Sections">
-          {sections.map((s) => <a key={s.id} href={`#${s.id}`}>{s.label}</a>)}
+          <a href="#work">Work</a>
+          <a href="#projects">Projects</a>
+          <a href="#contact">Contact</a>
         </nav>
-        <nav aria-label="Profiles" className="profiles">
+        <nav aria-label="Profiles">
           <a href={profile.github}>GitHub</a>
           <a href={profile.linkedin}>LinkedIn</a>
           <a className="button solid" href={`mailto:${profile.email}`}>Email me</a>
@@ -54,141 +50,137 @@ export default async function Page() {
       <main>
         <div className="hero">
           <svg className="wires" viewBox="0 0 1440 700" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 96H400L520 190M0 330H470M0 590H400L520 500M1440 96H1040L920 190M1440 330H970M1440 590H1040L920 500" />
+            <path d="M0 26H420L560 170M0 674H420L560 530M1440 26H1020L880 170M1440 674H1020L880 530" />
           </svg>
-
-          <div className="stage">
-            <Reactor>
-              <h1>{profile.name}</h1>
-            </Reactor>
-            <p className="role">{profile.role}<span>{profile.location}</span></p>
+          <div className="intro">
+            <h1>{profile.name}</h1>
+            <p className="role">Software engineer (SDE) at GSPANN<br />IIT (BHU) Varanasi, 2024</p>
+            <p className="headline">{profile.headline}</p>
+            <p className="proof"><b>Half the time, a third of the cost.</b> That's what one AI service took after I removed the layers that didn't help.</p>
+            <p className="links"><a className="button solid" href="#work">Read how</a></p>
           </div>
-
-          <div className="side left">
-            <section className="panel">
-              <h2>RAG platform response time</h2>
-              <p className="big">12x faster</p>
-              <Bar label="Before" value="100%" share={100} />
-              <Bar label="After" value="8.3%" share={8.3} />
-              <p>At more than 10,000 queries a day</p>
-            </section>
-            <section className="panel">
-              <h2>RAG answer accuracy</h2>
-              <p className="big">94.4%</p>
-              <div className="meter" aria-hidden="true"><i style={{ width: "94.4%" }} /></div>
-            </section>
-            <section className="panel">
-              <h2>Leaner compliance service</h2>
-              <Bar label="Time per fix" value="about half" share={50} />
-              <Bar label="Cost per fix" value="about a third" share={33.3} />
-              <p>Compared with before I removed layers</p>
-            </section>
-          </div>
-
-          <div className="side right">
-            <section className="panel">
-              <h2>Time in Gurugram</h2>
-              <Clock />
-            </section>
-            <section className="panel">
-              <h2>Commits to Sift</h2>
-              {activity ? (
-                <>
-                  <div className="spikes" role="img" aria-label={activity.days.map((d) => `${longDate(d.date)}: ${d.commits}`).join(", ")}>
-                    {activity.days.map((d) => <i key={d.date} title={`${longDate(d.date)}: ${d.commits}`} style={{ height: `${(d.commits / busiest) * 100}%` }} />)}
-                  </div>
-                  <p>Last {activity.days.length} active days, up to {longDate(activity.last)}. From GitHub, refreshed hourly.</p>
-                </>
-              ) : (
-                <p>GitHub isn&apos;t answering right now. <a href={sift.links[0].href}>See the commits there</a>.</p>
-              )}
-            </section>
-            <section className="panel">
-              <h2>LeetCode</h2>
-              <p className="big">Knight</p>
-              <p>Peak rating 1914, more than 1,200 problems solved</p>
-            </section>
-          </div>
+          <LiveSystem first={{ fault: "down", calls }} />
         </div>
 
-        <section id="ask" className="band">
-          <Console email={profile.email} initial={{ query: FIRST_QUESTION, searched: facts.length, hits: search(FIRST_QUESTION) }} />
-        </section>
-
         <section id="work" className="band">
-          <h2>Systems I&apos;ve worked on at GSPANN</h2>
-          <p className="lead">{profile.summary}</p>
-          <ol className="roles">
-            {roles.map((r) => <li key={r.title}><b>{r.title}</b><span>{r.dates}</span></li>)}
-          </ol>
-          <div className="systems">
-            {systems.map((s) => (
-              <article key={s.name}>
-                <p className="figure"><b>{s.figure}</b> {s.unit}</p>
-                <div>
-                  <h3>{s.name}</h3>
-                  <p>{s.text}</p>
-                </div>
-                <p className="stack">{s.stack}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+          <h2>Work at GSPANN</h2>
+          <p className="lead">Backend and AI systems since June 2024. Promoted to Software Engineer in April 2026.</p>
 
-        <section id="sift" className="band">
-          <h2>Sift, a research engine you host yourself</h2>
-          <p className="lead">{sift.intro}</p>
-          <div className="flow" role="img" aria-label={`A question goes to ${sift.sources.join(", ")} at the same time. The passages are ranked, then written up as a cited answer and saved to a knowledge graph.`}>
-            <span className="node">Your question</span>
-            <span className="lanes">{sift.sources.map((s) => <span key={s}>{s}</span>)}</span>
-            <span className="node">Best passages<small>BM25 and vectors</small></span>
-            <span className="node hot">Cited answer<small>saved to a knowledge graph</small></span>
-          </div>
-          <div className="split">
+          <article className="story">
             <div>
-              <h3>5.6x faster by searching in parallel</h3>
-              <Bar label="One source at a time" value="45 s" share={100} />
-              <Bar label="Five at once" value="8 s" share={17.8} />
-              <dl>
-                {sift.points.map((p) => <div key={p.name}><dt>{p.name}</dt><dd>{p.text}</dd></div>)}
-              </dl>
-              <p className="stack">{sift.stack}</p>
-              <p className="links">{sift.links.map((l) => <a key={l.href} className="button" href={l.href}>{l.label}</a>)}</p>
+              <h3>The best change I shipped was a deletion</h3>
+              <p>On my own, I built a service that checks generated product copy against each brand's rules and corrects it. An earlier version had more AI layers.</p>
+              <p>So I measured what each layer added. The ones that didn't earn their place got deleted.</p>
+              <p><b>The trade-off:</b> fewer model passes means fewer chances for a model to catch a mistake. So plain code makes the final checks, and 765 tests guard it. It had four production releases in 2026.</p>
+              <p className="stack">Python, FastAPI, multi-model judging</p>
             </div>
-            <figure>
-              <Image src={sift.screenshot} width={1440} height={900} sizes="(max-width: 900px) 92vw, 640px" alt="Sift showing a finished answer with numbered citations beside its list of five sources" />
-              <figcaption>Sift&apos;s interface, shown with demo data. Reddit is an optional source that needs its own API key.</figcaption>
-            </figure>
-          </div>
-          <article className="panel earlier">
-            <h3>{aquageo.name}</h3>
-            <p>{aquageo.meta}</p>
-            <p>{aquageo.text}</p>
-            <p className="stack">{aquageo.stack}</p>
+            <div className="panel">
+              <h4>Correcting one product description</h4>
+              <Bar label="Time, before" value="100%" share={100} />
+              <Bar label="Time, after" value="about half" share={50} />
+              <Bar label="Cost, before" value="100%" share={100} />
+              <Bar label="Cost, after" value="about a third" share={33.3} />
+            </div>
           </article>
-        </section>
 
-        <section id="skills" className="band">
-          <h2>Skills</h2>
-          <div className="skills">
-            {skills.map((s) => (
-              <section key={s.group} className="panel">
-                <h3>{s.group}</h3>
-                <ul>{s.items.map((i) => <li key={i}>{i}</li>)}</ul>
-              </section>
-            ))}
+          <h4 className="flow-title">What's left</h4>
+          <ol className="flow">
+            <li className="node">Product copy<small>and that brand's rules</small></li>
+            <li className="node many">Several models judge it<small>in parallel</small></li>
+            <li className="node">Another picks the best rewrite<small>without seeing which model wrote it</small></li>
+            <li className="node hot">Plain code has the last word<small>and makes the final checks</small></li>
+          </ol>
+
+          <div className="stories">
+            <article>
+              <h3>Find the call that cost you</h3>
+              <p>When an AI answer is slow or expensive, someone has to know which step did it. I built tracing for a large content platform that follows every model call across five SDKs, with the tokens and cost of each step.</p>
+              <p className="stack">Python, LLM observability</p>
+            </article>
+            <article>
+              <h3>Stop waiting in line</h3>
+              <p>A retrieval platform answers more than 10,000 queries a day. Running its searches in parallel, not one after another, helped cut response time by 91.7%. That's 12x faster.</p>
+              <p className="stack">Python, FastAPI, RAG</p>
+            </article>
+            <article>
+              <h3>Get slow work out of the way</h3>
+              <p>On a platform shared by many customers, I built async services that hand slow jobs to a queue. Throughput went up 30%.</p>
+              <p className="stack">Celery, Redis, PostgreSQL, MongoDB, Docker, AWS</p>
+            </article>
           </div>
         </section>
 
-        <section id="background" className="band">
-          <h2>Education and awards</h2>
-          <div className="background">
-            {background.map((b) => <article key={b.title}><h3>{b.title}</h3><p>{b.text}</p></article>)}
+        <section id="decide" className="band">
+          <h2>How I decide</h2>
+          <dl className="rules">
+            <div>
+              <dt>Numbers end the argument</dt>
+              <dd>Traces, costs and replays of real runs settle a design debate. Opinions don't, including mine.</dd>
+            </div>
+            <div>
+              <dt>Code gets the last word</dt>
+              <dd>A model can propose anything. Whether it goes through is up to plain code, which I can read, test and trust to do the same thing twice.</dd>
+            </div>
+            <div>
+              <dt>AI writes with me, not for me</dt>
+              <dd>I use Claude Code heavily. My own hooks, skills and review agents check what it writes before I ship it.</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section id="projects" className="band">
+          <h2>Projects</h2>
+          <article className="project">
+            <div>
+              <h3>Sift, a research engine you host yourself</h3>
+              <p>Ask a question and it searches five sources at the same time, then writes an answer with numbered citations you can check.</p>
+              <p><b>The bug worth telling:</b> two searches at the same moment could corrupt the one connection they shared. Every search after that failed until a restart. Now results are read through a pool, so no two searches use the same connection at once, and a test fails if the shared one ever comes back.</p>
+              <p className="stack">Python, FastAPI, Celery, Redis, PostgreSQL, ChromaDB, Next.js</p>
+              <p className="links">
+                <a className="button" href={SIFT_FIX}>Read the fix</a>
+                <a className="button" href={SIFT}>See the code</a>
+              </p>
+            </div>
+            <div className="fix">
+              <div className="panel">
+                <h4>Before</h4>
+                <div className="pipes shared">
+                  <span className="node">Search 1</span>
+                  <span className="node">Search 2</span>
+                  <span className="node bad">One shared connection</span>
+                </div>
+              </div>
+              <div className="panel">
+                <h4>After</h4>
+                <div className="pipes">
+                  <span className="node">Search 1</span>
+                  <span className="node hot">Connection</span>
+                  <span className="node">Search 2</span>
+                  <span className="node hot">Connection</span>
+                </div>
+              </div>
+            </div>
+          </article>
+          <div className="project">
+            <article>
+              <h3>AquaGeo Insights, water quality on a live map</h3>
+              <p>A 2023 departmental project at IIT (BHU). It took in more than 50,000 readings from over 15 sensor stations and checked them on the way in, which cut bad readings by 25%.</p>
+              <p className="stack">Python, Flask, PostgreSQL, Plotly, Leaflet</p>
+            </article>
+            <aside>
+              <h3>The rest, briefly</h3>
+              <ul>
+                <li>B.Tech in Information Technology, IIT (BHU) Varanasi, 2024</li>
+                <li>Star of the Quarter at GSPANN, 2025</li>
+                <li>Knight on LeetCode, peak rating 1914</li>
+              </ul>
+            </aside>
           </div>
         </section>
 
         <section id="contact" className="band">
-          <h2>Get in touch</h2>
+          <h2>Got a system that's slow, fragile or expensive?</h2>
+          <p className="lead">I'd like to hear about it.</p>
           <a className="email" href={`mailto:${profile.email}`}>{profile.email}</a>
           <p className="links">
             <CopyEmail email={profile.email} />
