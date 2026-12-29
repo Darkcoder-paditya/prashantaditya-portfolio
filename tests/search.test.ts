@@ -35,6 +35,7 @@ test("a question the facts don't cover returns nothing", () => {
   assert.deepEqual(search("favourite pizza topping"), []);
   assert.deepEqual(search("???"), []);
   assert.deepEqual(search("b x 7"), []);
+  assert.deepEqual(search("constructor __proto__ toString"), []);
 });
 
 test("every fact points at a real section", () => {

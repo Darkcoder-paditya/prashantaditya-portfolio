@@ -2,7 +2,11 @@ export type Activity = { days: { date: string; commits: number }[]; last: string
 
 const API = "https://api.github.com/repos/prashant-aditya/Sift/commits?per_page=100&sha=";
 
-/** Sift's ten most recent days with commits, oldest first. Null when GitHub can't be reached. */
+/**
+ * Sift's ten most recent days with commits, oldest first.
+ * When GitHub can't be reached, the hourly refresh throws, so Next.js keeps serving the last good page.
+ * A build or dev server has no earlier page to keep, so there it returns null.
+ */
 export async function siftActivity(): Promise<Activity | null> {
   try {
     const branches = await Promise.all(
@@ -23,6 +27,8 @@ export async function siftActivity(): Promise<Activity | null> {
     const days = [...perDay].sort(([a], [b]) => a.localeCompare(b)).slice(-10).map(([date, commits]) => ({ date, commits }));
     return days.length ? { days, last: days[days.length - 1].date } : null;
   } catch (error) {
+    const refreshing = process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build";
+    if (refreshing) throw error;
     console.error("GitHub activity unavailable:", error);
     return null;
   }

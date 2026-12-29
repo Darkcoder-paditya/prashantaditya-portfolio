@@ -34,7 +34,7 @@ export const systems = [
     unit: "tests",
     name: "Brand compliance service",
     text: "Checks generated product copy against each brand's own rules. Several models judge in parallel, another picks the best rewrite without seeing which model wrote it, and plain code makes the final checks. I built it alone, with four production releases in 2026. Removing layers that didn't help brought each correction down to about half the time and a third of the cost. The compliance work helped win an enterprise contract.",
-    stack: "Python, FastAPI, LangChain, ChromaDB, spaCy",
+    stack: "Python, LLM APIs",
     keywords: "llm judge evaluation testing faster cost cheaper client customer ownership",
   },
   {
@@ -42,7 +42,7 @@ export const systems = [
     unit: "SDKs traced",
     name: "LLM observability",
     text: "Tracing for a large content platform. It follows every model call across five SDKs and records tokens and cost for each step.",
-    stack: "Python",
+    stack: "",
     keywords: "monitoring logging tracing debugging cost tokens",
   },
   {
@@ -66,7 +66,7 @@ export const systems = [
     unit: "sales channels",
     name: "SEO content pipeline",
     text: "Prompt chains that write descriptions, feature bullets, meta titles and keyword research for three e-commerce channels, with AI taxonomy matching to categorise products by each brand's rules.",
-    stack: "Python, LLM APIs",
+    stack: "LLM APIs",
     keywords: "ecommerce marketing generation prompt engineering",
   },
 ];
@@ -123,7 +123,7 @@ export type Fact = { title: string; text: string; section: string; keywords?: st
 export const facts: Fact[] = [
   { title: "About Prashant", text: profile.summary, section: "work", keywords: "who summary overview introduction yourself" },
   ...roles.map((r, i) => ({ title: `${r.title}, ${r.dates}`, text: r.org, section: "work", keywords: i === 0 ? "current job now company employer position work experience years" : "previous job company employer position experience years first" })),
-  ...systems.map((s) => ({ title: `${s.name}: ${s.figure} ${s.unit}`, text: `${s.text} Built with ${s.stack}.`, section: "work", keywords: s.keywords })),
+  ...systems.map((s) => ({ title: `${s.name}: ${s.figure} ${s.unit}`, text: s.stack ? `${s.text} Built with ${s.stack}.` : s.text, section: "work", keywords: s.keywords })),
   { title: "Sift, a self-hosted research engine", text: `${sift.intro} Built with ${sift.stack}.`, section: "sift", keywords: "project side open source personal github" },
   { title: "Sift searches 5.6x faster in parallel", text: "Fanning five sources out at once took a search from 45 seconds to 8.", section: "sift", keywords: "speed latency performance celery concurrency" },
   ...sift.points.map((p) => ({ title: `Sift: ${p.name.toLowerCase()}`, text: p.text, section: "sift", keywords: "project" })),

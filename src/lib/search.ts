@@ -11,12 +11,12 @@ const STOP = new Set(
   "a about an and are as at be been by can could did do does for from give had has have he her him his how i in is it its me more my of on or prashant prashants aditya she show tell than that the their them they this to us was were what when where which whom why will with would you your".split(" "),
 );
 
-const SYNONYMS: Record<string, string[]> = {
+const SYNONYMS = new Map<string, string[]>(Object.entries({
   ml: ["ai", "llm"], ai: ["llm"], genai: ["llm", "rag"], fast: ["faster", "latency"], quick: ["faster", "latency"],
   db: ["postgresql", "mongodb"], database: ["postgresql", "mongodb", "redis"], k8s: ["kubernetes"], js: ["javascript"], ts: ["typescript"],
   phone: ["contact"], call: ["contact"], work: ["job", "company"], role: ["position", "job"], based: ["location"],
   iit: ["bhu"], bhu: ["iit"], cgpa: ["gpa"], hiring: ["hire"], frontend: ["react", "typescript"],
-};
+}));
 
 const stem = (w: string) =>
   w.length > 4 ? w.replace(/(ings?|ers?|ed|es|s|e)$/, "") : w;
@@ -43,7 +43,7 @@ export function search(query: string, limit = 3): Hit[] {
   // The words asked for count fully; synonyms count for less.
   const weights = new Map<string, number>();
   for (const w of terms(query)) {
-    for (const s of SYNONYMS[w] ?? []) if (!weights.has(stem(s))) weights.set(stem(s), 0.5);
+    for (const s of SYNONYMS.get(w) ?? []) if (!weights.has(stem(s))) weights.set(stem(s), 0.5);
     weights.set(stem(w), 1);
   }
 

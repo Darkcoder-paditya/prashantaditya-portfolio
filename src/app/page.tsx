@@ -105,8 +105,8 @@ export default async function Page() {
             </section>
             <section className="panel">
               <h2>LeetCode</h2>
-              <p className="big">Knight, 1914</p>
-              <p>More than 1,200 problems solved</p>
+              <p className="big">Knight</p>
+              <p>Peak rating 1914, more than 1,200 problems solved</p>
             </section>
           </div>
         </div>
@@ -116,7 +116,7 @@ export default async function Page() {
         </section>
 
         <section id="work" className="band">
-          <h2>Systems I&apos;ve built at GSPANN</h2>
+          <h2>Systems I&apos;ve worked on at GSPANN</h2>
           <p className="lead">{profile.summary}</p>
           <ol className="roles">
             {roles.map((r) => <li key={r.title}><b>{r.title}</b><span>{r.dates}</span></li>)}
@@ -157,7 +157,7 @@ export default async function Page() {
             </div>
             <figure>
               <Image src={sift.screenshot} width={1440} height={900} sizes="(max-width: 900px) 92vw, 640px" alt="Sift showing a finished answer with numbered citations beside its list of five sources" />
-              <figcaption>Sift&apos;s interface, shown with demo data.</figcaption>
+              <figcaption>Sift&apos;s interface, shown with demo data. Reddit is an optional source that needs its own API key.</figcaption>
             </figure>
           </div>
           <article className="panel earlier">
